@@ -1,0 +1,191 @@
+<!-- --------------------------------------------------
+     Snippet by Ingenious Gurus
+     Custom audio player — glassmorphism, playlist, a11y
+     -------------------------------------------------- -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Custom Audio Player | Premium Mini Player</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Skip link: first focusable element for keyboard users -->
+  <a href="#player-main" class="skip-link">Skip to player</a>
+
+  <!-- Decorative background (not announced to assistive tech) -->
+  <div class="ambient-bg" aria-hidden="true"></div>
+
+  <main id="player-main" class="page" role="main">
+    <header class="page__header">
+      <p class="page__eyebrow">Now playing</p>
+      <h1 class="page__title">Studio Mini Player</h1>
+    </header>
+
+    <!-- Primary player region: labelled for screen readers -->
+    <section
+      class="player"
+      aria-labelledby="player-heading"
+      aria-describedby="player-instructions"
+    >
+      <h2 id="player-heading" class="visually-hidden">Audio playback controls</h2>
+      <p id="player-instructions" class="visually-hidden">
+        Use Space to play or pause. Arrow Left and Right seek. Arrow Up and Down adjust volume. M mutes.
+      </p>
+
+      <div class="player__shell">
+        <!-- Album artwork + equalizer overlay -->
+        <div class="player__visual">
+          <div class="player__art-wrap">
+            <img
+              id="album-art"
+              class="player__art"
+              src="https://picsum.photos/seed/neonpulse/480/480"
+              alt=""
+              width="240"
+              height="240"
+              loading="eager"
+            >
+            <!-- Decorative equalizer: aria-hidden because status is in text elsewhere -->
+            <div id="eq-bars" class="eq" aria-hidden="true" role="presentation">
+              <span class="eq__bar"></span>
+              <span class="eq__bar"></span>
+              <span class="eq__bar"></span>
+              <span class="eq__bar"></span>
+              <span class="eq__bar"></span>
+              <span class="eq__bar"></span>
+              <span class="eq__bar"></span>
+              <span class="eq__bar"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="player__body">
+          <div id="track-meta" class="track-meta track-meta--enter">
+            <p id="track-title" class="track-meta__title">Sample clip A</p>
+            <p id="track-artist" class="track-meta__artist">FileSamples demo</p>
+            <p class="track-meta__duration-line">
+              <span class="visually-hidden">Total duration: </span>
+              <span id="duration-label">0:00</span>
+            </p>
+          </div>
+
+          <!-- Progress: slider semantics for accessibility -->
+          <div class="progress-block">
+            <span id="current-time" class="time-display" aria-live="polite">0:00</span>
+            <div class="progress">
+              <label for="seek-slider" class="visually-hidden">Seek position</label>
+              <input
+                type="range"
+                id="seek-slider"
+                class="progress__input"
+                min="0"
+                max="100"
+                value="0"
+                step="0.1"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow="0"
+                aria-valuetext="0:00 of 0:00"
+                aria-label="Seek through track"
+              >
+              <div class="progress__track" aria-hidden="true">
+                <div id="progress-fill" class="progress__fill"></div>
+              </div>
+            </div>
+            <span id="total-time" class="time-display">0:00</span>
+          </div>
+
+          <div class="transport">
+            <button
+              type="button"
+              id="btn-prev"
+              class="btn btn--ghost btn--icon"
+              aria-label="Previous track"
+            >
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path fill="currentColor" d="M6 6h2v12H6V6zm3.5 6 8.5 6V6l-8.5 6z"/>
+              </svg>
+            </button>
+
+            <button
+              type="button"
+              id="btn-play"
+              class="btn btn--primary btn--play"
+              aria-label="Play"
+              aria-pressed="false"
+            >
+              <svg id="icon-play" class="icon icon--lg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path fill="currentColor" d="M8 5v14l11-7L8 5z"/>
+              </svg>
+              <svg id="icon-pause" class="icon icon--lg icon--hidden" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path fill="currentColor" d="M6 5h4v14H6V5zm8 0h4v14h-4V5z"/>
+              </svg>
+            </button>
+
+            <button
+              type="button"
+              id="btn-next"
+              class="btn btn--ghost btn--icon"
+              aria-label="Next track"
+            >
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path fill="currentColor" d="M16 18h2V6h-2v12zM6 18l8.5-6L6 6v12z"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="volume-row">
+            <button
+              type="button"
+              id="btn-mute"
+              class="btn btn--ghost btn--icon"
+              aria-label="Mute"
+              aria-pressed="false"
+            >
+              <svg id="icon-vol-high" class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path fill="currentColor" d="M3 10v4h4l5 5V5L7 10H3zm13.5 2c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+              </svg>
+              <svg id="icon-vol-muted" class="icon icon--hidden" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path fill="currentColor" d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3 3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4 9.91 6.09 12 8.18V4z"/>
+              </svg>
+            </button>
+            <label for="volume-slider" class="visually-hidden">Volume</label>
+            <input
+              type="range"
+              id="volume-slider"
+              class="volume__input"
+              min="0"
+              max="1"
+              value="0.85"
+              step="0.01"
+              aria-label="Volume"
+            >
+            <span class="volume__value" id="volume-value" aria-hidden="true">85%</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Playlist: each row is a button for simple semantics and keyboard support -->
+    <section class="playlist-section" aria-labelledby="playlist-heading">
+      <div class="playlist-section__head">
+        <h2 id="playlist-heading" class="playlist-section__title">Playlist</h2>
+        <p class="playlist-section__hint">Select a track to play</p>
+      </div>
+      <ol id="playlist" class="playlist">
+        <!-- Items injected by script for clarity; static HTML example below -->
+      </ol>
+    </section>
+  </main>
+
+  <!-- Hidden audio element: controlled entirely via JavaScript -->
+  <audio id="audio-el" preload="metadata"></audio>
+
+  <script src="script.js"></script>
+</body>
+</html>
